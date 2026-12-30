@@ -74,11 +74,11 @@ public class SecurityConfig {
                     "/api/auth/login"
                 ).permitAll()
 
-                // REGISTRO PUBLICO
+                // GESTION DE USUARIOS SOLO ADMIN
                 .requestMatchers(
-                    HttpMethod.POST,
-                    "/api/usuarios"
-                ).permitAll()
+                    "/api/usuarios",
+                    "/api/usuarios/**"
+                ).hasRole("ADMIN")
 
                 // DOCUMENTACION SWAGGER
                 .requestMatchers(
