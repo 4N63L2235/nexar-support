@@ -32,11 +32,20 @@ public class UsuarioController {
         return usuarioService.buscarPorId(id);
     }
 
+    // Registro normal de empleados.
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public UsuarioResponse registrarUsuario(
             @Valid @RequestBody UsuarioRequest datos) {
         return usuarioService.registrarUsuario(datos);
+    }
+
+    // Registro exclusivo de técnicos.
+    @PostMapping("/tecnicos")
+    @ResponseStatus(HttpStatus.CREATED)
+    public UsuarioResponse registrarTecnico(
+            @Valid @RequestBody UsuarioRequest datos) {
+        return usuarioService.registrarTecnico(datos);
     }
 
     @PutMapping("/{id}")

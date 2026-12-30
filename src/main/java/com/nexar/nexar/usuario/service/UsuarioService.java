@@ -45,23 +45,13 @@ public class UsuarioService {
         return convertirRespuesta(buscarEntidad(id));
     }
 
+    // Registro normal de empleados.
     public UsuarioResponse registrarUsuario(UsuarioRequest datos) {
 
-        if (datos.getPassword() == null || datos.getPassword().isBlank()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "La contraseña es obligatoria"
-            );
-        }
+        validarPassword(datos.getPassword());
 
-        String correo = datos.getCorreo().trim().toLowerCase(Locale.ROOT);
-
-        if (usuarioRepository.existsByCorreo(correo)) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "El correo ya está registrado"
-            );
-        }
+        String correo = normalizarCorreo(datos.getCorreo());
+        validarCorreoDisponible(correo);
 
         Usuario usuario = new Usuario();
 
@@ -70,8 +60,29 @@ public class UsuarioService {
         usuario.setCorreo(correo);
         usuario.setPassword(passwordEncoder.encode(datos.getPassword()));
 
-        // El registro público nunca puede crear administradores.
+        // El registro normal siempre crea empleados.
         usuario.setRol(RolUsuario.EMPLEADO);
+
+        return convertirRespuesta(usuarioRepository.save(usuario));
+    }
+
+    // Registro de técnicos exclusivo del administrador.
+    public UsuarioResponse registrarTecnico(UsuarioRequest datos) {
+
+        validarPassword(datos.getPassword());
+
+        String correo = normalizarCorreo(datos.getCorreo());
+        validarCorreoDisponible(correo);
+
+        Usuario usuario = new Usuario();
+
+        usuario.setNombre(datos.getNombre().trim());
+        usuario.setApellidos(datos.getApellidos().trim());
+        usuario.setCorreo(correo);
+        usuario.setPassword(passwordEncoder.encode(datos.getPassword()));
+
+        // El rol se establece desde el servidor.
+        usuario.setRol(RolUsuario.TECNICO);
 
         return convertirRespuesta(usuarioRepository.save(usuario));
     }
@@ -80,7 +91,7 @@ public class UsuarioService {
 
         Usuario usuario = buscarEntidad(id);
 
-        String correo = datos.getCorreo().trim().toLowerCase(Locale.ROOT);
+        String correo = normalizarCorreo(datos.getCorreo());
 
         usuarioRepository.findByCorreo(correo)
                 .filter(existente -> !existente.getId().equals(id))
@@ -149,6 +160,37 @@ public class UsuarioService {
         }
 
         return convertirRespuesta(usuario);
+    }
+
+    private void validarPassword(String password) {
+
+        if (password == null || password.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "La contraseña es obligatoria"
+            );
+        }
+
+        if (password.length() < 8 || password.length() > 100) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "La contraseña debe tener entre 8 y 100 caracteres"
+            );
+        }
+    }
+
+    private String normalizarCorreo(String correo) {
+        return correo.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private void validarCorreoDisponible(String correo) {
+
+        if (usuarioRepository.existsByCorreo(correo)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "El correo ya está registrado"
+            );
+        }
     }
 
     private boolean esUsuarioAutenticado(Usuario usuario) {
