@@ -47,7 +47,8 @@ public class SecurityConfig {
 
         configuration.setAllowedOrigins(List.of(
             "http://localhost:5173",
-            "https://nexar-frontend-eight.vercel.app"
+            "https://nexar-frontend-eight.vercel.app",
+            "https://nexar-gestion-soportet.vercel.app"
         ));
 
         configuration.setAllowedMethods(List.of(
